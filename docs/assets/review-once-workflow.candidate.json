@@ -222,7 +222,7 @@
       "id": "review-bounded",
       "from": "review",
       "to": "bounded",
-      "label": "停止条件",
+      "label": "停止条件 / 运行预算耗尽",
       "variant": "security"
     },
     {
@@ -274,7 +274,7 @@
       "title": "共享契约",
       "items": [
         "两个 Mode 只改变取证载体，不改变 Finding 判定与停止语义",
-        "Finding 判定、状态机与报告格式以 Review Contract 为唯一事实源；停止预算与轮次以 SKILL.md 为准"
+        "Finding 判定、状态机、运行预算与报告格式以 Review Contract 为唯一事实源"
       ]
     },
     {
@@ -289,7 +289,7 @@
       "dot": "rose",
       "title": "有界终止",
       "items": [
-        "重复 Finding、连续无进展或第 8 轮触发有界停止；阻塞（工具/权限/决策不足）是与之并列的独立终态",
+        "重复 Finding、连续无进展、第 2 轮边界或运行预算耗尽（600s / 30M）触发有界停止；阻塞（工具/权限/决策不足）是与之并列的独立终态",
         "误报复核 DISPUTED：新 reviewer 未再报出则按其余结果收敛，再次报出则有界停止并交用户裁决",
         "收敛须经 fresh-context 独立复审；无法委派只能标「自审收敛」，收敛后任何改动、或最终报告核对发现新 Finding，均使结论作废；收敛门完整出边以 review-contract.md 状态机为准"
       ]
