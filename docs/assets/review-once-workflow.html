@@ -5199,8 +5199,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="fine" x="583" y="660" class="t-backend" font-size="8" text-anchor="middle">done</text>
         </g>
 
-        <g id="node-bounded" data-node-id="bounded" data-node-label="有界停止" tabindex="0" role="button" aria-label="聚焦有界停止，重复 / 无进展 / 8 轮 / 争议再报出, 终态策略" aria-pressed="false" data-node-kind="failure" data-node-sublabel="重复 / 无进展 / 8 轮 / 争议再报出" data-node-tag="decision" data-node-context="终态策略">
-          <title>有界停止 · 重复 / 无进展 / 8 轮 / 争议再报出 · 终态策略 · decision</title>
+        <g id="node-bounded" data-node-id="bounded" data-node-label="有界停止" tabindex="0" role="button" aria-label="聚焦有界停止，重复 / 无进展 / 2 轮 / 争议再报出, 终态策略" aria-pressed="false" data-node-kind="failure" data-node-sublabel="重复 / 无进展 / 2 轮 / 争议再报出" data-node-tag="decision" data-node-context="终态策略">
+          <title>有界停止 · 重复 / 无进展 / 2 轮 / 争议再报出 · 终态策略 · decision</title>
           <rect x="712" y="608" width="160" height="64" rx="7" class="c-mask"/>
           <rect x="712" y="608" width="160" height="64" rx="7" class="c-security" stroke-width="1.5"/>
           <rect x="715" y="611" width="154" height="58" rx="4" class="c-security" style="fill: none" stroke-width="1"/>
@@ -5209,7 +5209,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path d="m5.7 5.7 4.6 4.6m0-4.6-4.6 4.6"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="792" y="631" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">有界停止</text>
-          <text data-detail="context" x="792" y="648" class="t-muted" font-size="7.6" text-anchor="middle">重复 / 无进展 / 8 轮 / 争议再报出</text>
+          <text data-detail="context" x="792" y="648" class="t-muted" font-size="7.6" text-anchor="middle">重复 / 无进展 / 2 轮 / 争议再报出</text>
         <text data-detail="fine" x="792" y="660" class="t-security" font-size="8" text-anchor="middle">decision</text>
         </g>
 
@@ -5559,7 +5559,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>有界终止</h3>
         </div>
         <ul>
-          <li>重复 Finding、连续无进展或第 8 轮触发有界停止；阻塞（工具/权限/决策不足）是与之并列的独立终态</li>
+          <li>重复 Finding、连续无进展或第 2 轮触发有界停止；阻塞（工具/权限/决策不足）是与之并列的独立终态</li>
           <li>误报复核 DISPUTED：新 reviewer 未再报出则按其余结果收敛，再次报出则有界停止并交用户裁决</li>
           <li>收敛须经 fresh-context 独立复审；无法委派只能标「自审收敛」，收敛后任何改动、或最终报告核对发现新 Finding，均使结论作废；收敛门完整出边以 review-contract.md 状态机为准</li>
         </ul>
