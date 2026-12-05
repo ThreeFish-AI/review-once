@@ -33,6 +33,7 @@ Conductor Mode 的详细规则见 [references/conductor-mode.md](./references/co
 - 改写事实性陈述时按最小词集（改写前后原词＋公共词干，取最长公共子串且不少于 2 个字符）检索全部出现处并同批同步，属最小根因修复不构成扩大范围；被改文件的派生物按 Repo 既有流程同批再生，运行会写入文件的工具先按修复 Delta 预快照。
 - 用户明确要求提交时，Git 发布排在最终报告核对完成之后、快照清理之前；提交流程改写文件按收敛后改动处理。
 - 修复后重新获取 Diff 和 Review 结果，不依赖陈旧结论；收敛 Review 之后任何文件改动都使收敛作废。
+- 运行预算硬上界：墙钟 10 min、Token 30M；BASELINE 后按 Diff 规模定档（XS/S/M/L）决定 Review 形态、验证范围与送审包体积，时间检查点（定档 60s、首轮 Review 180s、首轮 Fix + Verify 300s、收敛门 420s/540s、报告 600s）到期即有界停止；并行编排默认关闭，仅 L 档且用户显式要求时启用；Diff 全量只读一次、送审记录用逐文件 hash、报告核对不重读全文，见 [Review Contract 运行预算](./references/review-contract.md#运行预算)。
 - 最多 2 轮；同一根因两次不同方向修复后仍复现、连续两轮无进展、误报争议待裁决、工具/验证阻塞，或修复需要超出 Review 范围的产品、架构或安全决策时安全停止。
 - 测试失败必须分类处理；存在未解释失败时不得宣称 Review 已完成。
 - 不默认向 GitHub 发布 Review；Conductor 评论使用 Checks 面板的 `DiffComment`，且默认**终态挂载**——只挂仍需用户处理的 Finding，收敛时零新增评论、零人工 resolve；用户显式要求逐条留痕时进入 [audit 模式](./references/conductor-mode.md#audit-模式逐条-inline-留痕)。
@@ -106,7 +107,7 @@ unzip -l "$SKILL_ROOT/.temp/dist/review-once.skill"
 
 评测资产位于 [evals/README.md](./evals/README.md)：
 
-- `evals/evals.json` 验证双 Mode、无 Finding、收敛门与自审收敛、重复 Finding、误报复核、修复 Delta、无进展、测试失败、终态挂载（默认模式收敛零新增、audit 模式逐轮留痕）、评论回显防循环与验证阻塞挂载、最终报告人读友好格式（概述、效果与影响、改进建议、真问题不降格），以及审查范围声明传导（eval 16、收窄方向 eval 23）、范围外观察分支（eval 17）、收敛门只读判据与门后核对（eval 18）、reviewer 实例换新（eval 19）、事实改写同批同步（eval 20）、派生物再生与工具写入预快照（eval 21）、用户要求提交的时序（eval 22）、复合声明先并集后排除解析（eval 24）、多来源范围裁决时间轴 tiebreak（eval 25）、并行编排可选档与用户显式要求例外（eval 26、27）、修复方向复核（eval 28）等输出行为；
+- `evals/evals.json` 验证双 Mode、无 Finding、收敛门与自审收敛、重复 Finding、误报复核、修复 Delta、无进展、测试失败、终态挂载（默认模式收敛零新增、audit 模式逐轮留痕）、评论回显防循环与验证阻塞挂载、最终报告人读友好格式（概述、效果与影响、改进建议、真问题不降格），以及审查范围声明传导（eval 16、收窄方向 eval 23）、范围外观察分支（eval 17）、收敛门只读判据与门后核对（eval 18）、reviewer 实例换新（eval 19）、事实改写同批同步（eval 20）、派生物再生与工具写入预快照（eval 21）、用户要求提交的时序（eval 22）、复合声明先并集后排除解析（eval 24）、多来源范围裁决时间轴 tiebreak（eval 25）、并行编排默认关闭与显式要求例外（eval 26、27）、运行预算硬上界与检查点（eval 29）、L 档风险排序与缺口披露（eval 30）、XS 档低效益动作裁剪（eval 31）、修复方向复核（eval 28）等输出行为；
 - `evals/trigger-evals.json` 验证触发准确率：正例覆盖显式点名（`/review-once`）、明确循环意图（反复 Review、Conductor 循环 Review）与 RSI 沉淀入口；负例覆盖普通 Review（含无循环表述的 review 并修复与纯提及）、非 RSI 用法与近邻 collision case。
 
 ## 许可证

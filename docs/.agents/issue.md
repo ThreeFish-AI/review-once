@@ -239,3 +239,17 @@
 **后续防范**：触发类契约条款必须同时给「触发形态机械枚举＋不触发面实测碰撞措辞＋点名后路由」三件套，不留「形容词无判据」的裁量带（RSI-010 纪律在触发面的应用）；description 句式以触发条件为主干首句，行为长枚举降级为运行时说明——枚举居前会稀释限定词；评测数据改动时同批回查「汇总类声明」（计数、极性、覆盖类、封闭枚举）（RSI-005 纪律）；新增正负例须逐字锚定护栏关键词，防语义漂移静默过门。
 
 **同类问题影响与注意事项**：与 RSI-005 同属「声明与数据漂移」家族（本次是触发口径与正例极性的漂移：id 18/20 在新口径下需补循环语境才成立），与 RSI-010 同属「承重形容词缺机械判据」家族（「明确循环意图」「点名」均补判据）。凡 instruction-only 契约的「触发边界」都同时消费两个输入面——harness 注入的 description（触发决策唯一可见面）与 SKILL 正文（触发后自检面），条款必须双侧落位且单一定义，防 split-brain。
+
+## RSI-019 运行无时间与 Token 上界：每次 Review 耗时久、Token 消耗大、多数动作效益低
+
+**日期**：2026-12-05
+
+**问题描述**：用户实证每次启用本 Skill 做 Review 都耗时很久、花掉大量 Token，且多数动作效益很低；要求从最外层限制整个过程最多 10 min、Token 总额大致 30M，并通过各阶段与模块的精简控制，使其在预算内取得最高平衡效益，且事前评估动作是否正向。
+
+**表因与根因**：表因＝单次运行派发实例多、重复取证动作多、验证时间长。根因＝契约只以「轮次」设界，没有任何时间、Token 与动作量上界：①规则文本自身重（SKILL.md + Contract + Mode 文档约 75KB），每个 fresh-context 实例都读一遍；②派发实例无上限：收敛门每次换新 reviewer，叠加 DISPUTED 复核、重入门与并行编排（4 finder × 每候选 3 skeptic），且并行编排「三条件满足由 Agent 自选」等于默认可拉满；③重复取证：每轮 stat、逐文件 Diff、merge-base Diff、HEAD Diff、untracked、逐文件 Delta、送审前把完整工作区 Diff 记入 Chat、最终报告核对再对一遍 Diff，验证最长 3 min × 多轮。
+
+**处理方式**：[Review Contract](../../references/review-contract.md) 新增「运行预算」节作 SSOT——硬上界墙钟 600s / Token 30M，起点 `date +%s` 记入 Chat；BASELINE 后按 Diff 规模定档（XS ≤ 200 行机械类 / S ≤ 800 / M ≤ 3000 / L > 3000），档位决定 Review 形态、验证范围与送审包体积，L 档按风险排序审查、覆盖矩阵有未查项不得收敛；时间检查点（定档 60s、首轮 Review 180s、首轮 Fix + Verify 300s、首次收敛门 420s、第 2 轮收敛门 540s、报告 600s）到期即有界停止（预算时限）；验证单次 ≤ 90s、累计 ≤ 180s；Token 账本（主 Agent ≤ 15M、reviewer 每实例 ≤ 2M 且一次运行最多 3 个实例、并行编排 ≤ 9M）；低效益动作裁剪清单（Diff 全量只读一次、Delta 只对修改文件求取、不逐文件取 Diff、送审记录用逐文件 hash、报告核对不重读全文、无改动不跑测试）。并行编排改默认关闭，仅宿主可派发＋用户显式要求＋L 档时启用，候选上限 6 条；状态机新增「任何状态 --预算耗尽--> BOUNDED_STOP」转移；盲审信息包加体积上限与 reviewer 规则面只读 Contract；证据要求与最终报告新增「运行预算」行；SKILL.md 不变量 6 的 Git 发布长段上收为 Contract「Git 发布时序」节（SKILL 留指针，发布不计入预算）。同批：[SKILL.md](../../SKILL.md) 受控副本与主循环步骤、[conductor-mode](../../references/conductor-mode.md) / [git-mode](../../references/git-mode.md) 每轮流程、[agents/openai.yaml](../../agents/openai.yaml) default_prompt、[evals](../../evals/evals.json)（26/27 按新口径改写，新增 29 预算硬上界、30 L 档缺口披露、31 XS 档裁剪）、[evals/README](../../evals/README.md)、[README](../../README.md)、[knowledge-map](./knowledge-map.md)、[check_states.py](../../tests/check_states.py) NEW_CONTRACT 锚（新增预算词汇，移除「视为条件三成立 / 启用不再是可选 / 不强启不强禁」三个已被替换的旧口径锚）、图资产加「预算耗尽 → 有界停止」边。落地：[PR #18](https://github.com/ThreeFish-AI/review-once/pull/18) · commit 见 PR 链。
+
+**后续防范**：①凡「循环直到收敛」类 workflow 必须同时给轮次、墙钟、Token 与派发实例数四类上界，缺一即视为无界；②新增任何 agent 派发档（finder、skeptic、reviewer 变体）默认关闭，启用须用户显式要求，成本取舍不得交给运行中的 Agent 自选；③可检查规则：契约里每出现一次「记录 … 到 Chat」，核对记录的是内容还是 hash，前者需给出必要性；④评测改动后同批回查汇总类声明（计数、覆盖清单）。
+
+**同类问题影响与注意事项**：与 RSI-018（触发面收窄）同属「把低价值运行挡在门外」家族，本条管已进入运行的成本上界，RSI-015 的并行编排是本条直接收缩的对象（当时按「算力换空间」加入，实测收益不抵成本）。Token 计量多数宿主不暴露，账本以读入字节 ÷ 3 × 轮数作代理估算并标注「估算」，不得把估算写成实测。
