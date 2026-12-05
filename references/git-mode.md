@@ -43,7 +43,7 @@ git ls-files --others --exclude-standard
 
 每轮执行：
 
-1. 以 `date +%s` 记运行起点，记录 base、`HEAD`、工作区状态和 Diff 摘要；每个检查点记一次时间戳。
+1. 首轮以 `date +%s` 记运行起点（后续轮不重置），记录 base、`HEAD`、工作区状态和 Diff 摘要；每个检查点记一次时间戳。
 2. 审查完整 Diff，逐项覆盖四个[审查镜头](./review-contract.md#审查镜头)，并按 [Review Contract](./review-contract.md) 生成唯一 Findings；首轮 Review 检查点 180s 到期时未审部分记未查。
 3. 在 Chat 中报告 Findings；Git fallback 不调用不存在的 `DiffComment`，也不向 GitHub 发布评论。
 4. 首次修改某个 BASELINE 时已存在的文件前，按[修复 Delta](./review-contract.md#修复-delta)把它快照到仓库之外的临时目录（运行会写入文件的生成器、格式化器、`--fix` 类检查或 hook 之前同样先快照）；然后直接做最小根因修复。

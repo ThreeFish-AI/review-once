@@ -22,7 +22,7 @@
 
 ## 每轮流程
 
-1. 以 `date +%s` 记运行起点，调用 `GetWorkspaceDiff({stat: true})` 确认变更规模并定档；每个检查点记一次时间戳。
+1. 首轮以 `date +%s` 记运行起点（后续轮不重置），调用 `GetWorkspaceDiff({stat: true})` 确认变更规模并定档；每个检查点记一次时间戳。
 2. 读取用户指定的 Review request 和适用 Repo 规则。
 3. 全量读取 Diff 一次（送审包体积上限见[运行预算](./review-contract.md#运行预算)），结合上下游代码验证行为；工具覆盖不足时在同一目标 Repo 以 Git/文件读取补齐。
 4. 调用 `GetDiffComments()`，避免重复发布已经存在的 Finding。
@@ -31,7 +31,7 @@
 7. 中间轮不挂 `DiffComment`（终态挂载制，见下方「定位与评论纪律」）；[audit 模式](#audit-模式逐条-inline-留痕)例外：进入 audit 模式时，对确实存在的 Finding 调用 `DiffComment`，一次只挂载一个唯一问题，评论正文保持简短。
 8. 首次修改某个 BASELINE 时已存在的文件前，按[修复 Delta](./review-contract.md#修复-delta)把它快照到仓库之外的临时目录（运行会写入文件的生成器、格式化器、`--fix` 类检查或 hook 之前同样先快照）；然后直接在 workspace 中做最小根因修复。
 9. 运行相关测试、Lint、类型检查或静态检查（单次超时 ≤ 90s、累计 ≤ 180s，T < 300s 才跑广检），记录本轮命令退出状态；`GetTerminalOutput` 仅作补充，不能用旧的绿灯替代新验证。
-10. 只重读改动文件并按快照求出修复 Delta（仅本轮修改的文件）作“修复回归”镜头的输入；自审有 Finding 则回到步骤 1 开始下一轮，无 Finding进入步骤 11；预算检查点到期的到期动作见[运行预算](./review-contract.md#运行预算)。
+10. 只重读改动文件并按快照求出修复 Delta（仅本轮修改的文件）作“修复回归”镜头的输入；自审有 Finding 则回到步骤 1 开始下一轮，无 Finding 进入步骤 11；预算检查点到期的到期动作见[运行预算](./review-contract.md#运行预算)。
 11. 自审无 Finding 时进入**收敛门**：委派 fresh-context 只读 reviewer，按[盲审信息包](./review-contract.md#盲审信息包)独立复审（因 Conductor 工具绑定原 workspace，信息包中的 Diff 与修复 Delta 需由主 Agent 取好后以文本提供，并包含 untracked 文件、审查范围声明，及范围内文件全文——仅范围超出 Diff 时；送审记录用逐文件 hash，不贴 Diff 内容）。reviewer 报告 Finding 且认定真实则回到步骤 6（Chat 报告后直接修复；audit 模式才同时挂载），修复验证后，跳过步骤 10 的主 Agent 自审分支，直接委派新的收敛门 reviewer 实例按盲审信息包做全量四镜头复审并重新过收敛门（该复审即本修复轮的 Review，计入该轮而不另计；reviewer 实例最多 3 个，用尽或 T > 420s 后再报 Finding 即有界停止）；认为是误报则不改代码、不挂载 `DiffComment`，按[误报复核](./review-contract.md#误报复核)进入 DISPUTED；单列为范围外观察或位置可机械判定落在审查范围声明之外的，经主 Agent 按同一位置机械判据核对确认范围外后，不修复、不进 DISPUTED，写入「改进建议」（需用户决定是否扩大范围的写「下一步」）；无 Finding 且收敛 Review 之后未再改文件才可收敛。无法委派时按[降级协议](./review-contract.md#降级协议)标「自审收敛」。验证失败、权限或工具不可用时的出口见[状态机](./review-contract.md#状态机)。
 12. **终态挂载**：终态（CONVERGED / SELF_REVIEWED / BOUNDED_STOP / BLOCKED）确定并完成最终报告核对后、发送最终报告前，且仅当存在仍需用户处理的 Finding（未修复、blocked、DISPUTED 待裁决、已修复但必要验证未通过需用户重跑或接手）时，为其逐条挂载 `DiffComment`（一条一句可行动摘要，指向当前 Diff 实际存在的行；无法定位的待处理项只在 Chat 报告并在「剩余问题」行列出）；完全收敛时零挂载。已挂载且仍待处理的 Finding（含 audit 逐轮挂载与既往运行的终态挂载）不重复挂载，仅为新出现的待处理项挂载；定位行漂移或摘要点过期时以新评论更新并在报告中注明，不制造重复死线程。
 
