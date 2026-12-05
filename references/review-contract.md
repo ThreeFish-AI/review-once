@@ -138,16 +138,16 @@ CONVERGED / SELF_REVIEWED --最终报告核对中发现符合 Finding 判定的�
 VERIFY --验证失败且由本轮引入--> 下一轮 REVIEW（计数）
 VERIFY --验证失败但与本轮无关--> BLOCKED
 任何状态 --工具/权限/决策不足--> BLOCKED
-第 8 轮 CONVERGENCE_GATE --无 Finding 且有效验证--> CONVERGED / SELF_REVIEWED
-第 8 轮 REVIEW 或 CONVERGENCE_GATE --仍有 Finding，认定真实--> REPORT -> 安全 FIX/VERIFY -> BOUNDED_STOP（标注“最后修改尚未复审”）
-第 8 轮 CONVERGENCE_GATE --有 Finding，主 Agent 判定误报--> BOUNDED_STOP（不改代码，争议待裁决）
-第 8 轮之后 --需要再过一次门（收敛后改动）--> BOUNDED_STOP（标注“最后修改尚未复审”）
-第 8 轮之后 --最终报告核对中发现符合 Finding 判定的新问题（此后未再改动文件）--> BOUNDED_STOP（超预算不修复，发现项列入「剩余问题」）
+第 2 轮 CONVERGENCE_GATE --无 Finding 且有效验证--> CONVERGED / SELF_REVIEWED
+第 2 轮 REVIEW 或 CONVERGENCE_GATE --仍有 Finding，认定真实--> REPORT -> 安全 FIX/VERIFY -> BOUNDED_STOP（标注“最后修改尚未复审”）
+第 2 轮 CONVERGENCE_GATE --有 Finding，主 Agent 判定误报--> BOUNDED_STOP（不改代码，争议待裁决）
+第 2 轮之后 --需要再过一次门（收敛后改动）--> BOUNDED_STOP（标注“最后修改尚未复审”）
+第 2 轮之后 --最终报告核对中发现符合 Finding 判定的新问题（此后未再改动文件）--> BOUNDED_STOP（超预算不修复，发现项列入「剩余问题」）
 ```
 
-轮次预算、提前停止条件、进展定义与第 8 轮边界以 [Skill 收敛与停止](../SKILL.md#收敛与停止) 为唯一事实源；状态机只补充与转移直接相关的计轮规则——收敛门复审与触发它的自审计为同一轮（因此第 8 轮可以包含一次收敛门），收敛结论作废后重新过门与 DISPUTED 复核各计入新一轮，收敛门 Finding 修复后的重入门复审即该修复轮的 Review（无主 Agent 自审可配对，计入该修复轮而不另计一轮），超出第 8 轮则有界停止。
+轮次预算、提前停止条件、进展定义与第 2 轮边界以 [Skill 收敛与停止](../SKILL.md#收敛与停止) 为唯一事实源；状态机只补充与转移直接相关的计轮规则——收敛门复审与触发它的自审计为同一轮（因此第 2 轮可以包含一次收敛门），收敛结论作废后重新过门与 DISPUTED 复核各计入新一轮，收敛门 Finding 修复后的重入门复审即该修复轮的 Review（无主 Agent 自审可配对，计入该修复轮而不另计一轮），超出第 2 轮则有界停止。
 
-同一轮同时出现认定真实与判定误报的 Finding 时，真实部分按对应分支处理，误报部分进 DISPUTED，范围外部分按范围外分支留痕不修复；第 8 轮先安全修复真实项再有界停止，并列出待裁决争议。
+同一轮同时出现认定真实与判定误报的 Finding 时，真实部分按对应分支处理，误报部分进 DISPUTED，范围外部分按范围外分支留痕不修复；第 2 轮先安全修复真实项再有界停止，并列出待裁决争议。
 
 中间轮自审的结果可以导向有界停止，但不能导向 `CONVERGED`；只有[降级协议](#降级协议)中的冷启动自审可以导向 `SELF_REVIEWED`。没有 Findings 且经收敛门才是正常收敛；有待解决 Findings 且连续两轮无进展（定义见 Skill 收敛与停止）则有界停止。
 
